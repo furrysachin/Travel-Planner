@@ -1,80 +1,115 @@
-# Travel Planner — MERN Full-Stack App
+# Travel Planner
 
-A full-stack travel itinerary planner built with the MERN stack. Users enter destination, days, budget, travel style, and number of travelers; the app generates a day-by-day itinerary (via AI when an API key is set, or a template otherwise) and saves it to MongoDB.
+A full-stack trip-planning application where users can explore travel products, generate destination itineraries, save trips, and use account and payment flows. The project contains a React/Vite client and an Express/MongoDB backend.
 
-## Tech Stack
+## What is implemented
 
-- **Frontend:** React 18, Vite, Tailwind CSS, React Router
-- **Backend:** Node.js, Express
-- **Database:** MongoDB with Mongoose
-- **AI:** OpenAI API (optional; falls back to template if no key)
+- **AI itinerary generation:** accepts destination, trip length, budget, travel style, and traveller count. The backend uses the OpenAI SDK when configured and includes a structured fallback itinerary path.
+- **Itinerary management:** generate, list, retrieve, save, and delete itineraries. Saving and listing a user's saved itineraries are protected by authentication middleware.
+- **Travel catalogue:** product and search API route groups.
+- **Accounts:** authentication API route group.
+- **Trips and payments:** separate trip and payment route groups.
+- **Health check:** `GET /api/health`.
 
-## Project Structure
+## Architecture
 
+```text
+React + Vite client
+       |
+       v
+Express API (port 5000 by default)
+       |
+       +--> Itinerary generation / saved itineraries
+       +--> Products and search
+       +--> Authentication
+       +--> Trips
+       +--> Payments
+       |
+       v
+MongoDB via Mongoose
 ```
-client/                 # React + Vite + Tailwind
-  src/
-    components/         # Layout, shared UI
-    pages/              # HomePage, ItineraryResultPage, SavedTripsPage
-    services/           # API client (api.js)
 
-server/
-  config/               # DB connection
-  controllers/          # itineraryController
-  middleware/           # errorHandler
-  models/               # Itinerary (Mongoose)
-  routes/               # itineraryRoutes
-  services/             # aiService (OpenAI + fallback)
-  index.js              # Express app entry
+## Tech stack
+
+**Frontend:** React 18, Vite, React Router, Redux Toolkit, React Redux, Framer Motion, jsPDF.
+
+**Backend:** Node.js (ES modules), Express, Mongoose, MongoDB, OpenAI SDK, JWT, bcryptjs, Razorpay.
+
+## Repository structure
+
+```text
+.
+├── client/
+│   └── src/
+│       ├── pages/
+│       ├── redux/
+│       └── services/
+├── server/
+│   ├── config/          # MongoDB connection
+│   ├── controllers/     # API request handlers
+│   ├── middleware/      # Authentication and error handling
+│   ├── models/          # Mongoose models
+│   ├── routes/          # Itinerary, product, search, auth, trip, payment
+│   └── services/        # Itinerary generation and related services
+└── README.md
 ```
+
+## Requirements
+
+- Node.js 18+
+- MongoDB connection string
+- OpenAI API key for model-generated itineraries
+- Payment-provider credentials only when using the payment integration
 
 ## Setup
 
-### Prerequisites
+Create `server/.env` and provide the variables read by the backend, including:
 
-- Node.js 18+
-- MongoDB (local or Atlas)
-
-### 1. Environment
-
-```bash
-cp .env.example .env
-# Edit .env: set MONGODB_URI and optionally OPENAI_API_KEY
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+OPENAI_API_KEY=your_openai_api_key
 ```
 
-### 2. Server
+Install and run the backend:
 
 ```bash
 cd server
 npm install
 npm run dev
-```
+``
 
-Runs at `http://localhost:5000`.
-
-### 3. Client
+Install and run the frontend in another terminal:
 
 ```bash
 cd client
 npm install
 npm run dev
-```
+``
 
-Runs at `http://localhost:5173` and proxies `/api` to the server.
+The client uses the Vite development server. Confirm its API base URL configuration in `client/src/services/api.js` if your local backend address differs.
 
-## API
+## API route groups
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST   | `/api/itinerary/generate` | Generate and save itinerary (body: destination, days, budget, travelStyle, travelers) |
-| GET    | `/api/itinerary`          | List all saved itineraries |
-| GET    | `/api/itinerary/:id`      | Get one itinerary by ID |
-| DELETE | `/api/itinerary/:id`      | Delete an itinerary |
+| Prefix | Purpose |
+|---|---|
+| `/api/itinerary` | Itinerary generation and saved itinerary operations |
+| `/api/itineraries` | Itinerary collection operations |
+| `/api/products` | Travel product catalogue |
+| `/api/search` | Search |
+| `/api/auth` | Authentication |
+| `/api/trips` | Trip operations |
+| `/api/payment` | Payment operations |
+| `/api/health` | Backend health check |
 
-## Features
+For exact request bodies and response formats, refer to the route and controller files.
 
-- **Home:** Form for destination, days, budget, travel style, travelers → calls `POST /api/itinerary/generate`.
-- **Itinerary result:** Shows daily plan, attractions, restaurants, estimated budget; trip is already saved.
-- **Saved trips:** List of saved itineraries with view and delete.
+## Notes
 
-Without `OPENAI_API_KEY`, the server returns a structured template itinerary so the app works end-to-end without AI.
+- Generated itineraries are suggestions and should be checked against current local conditions, prices, availability, and travel requirements.
+- The fallback itinerary is a generic template, not destination-verified travel research.
+- Keep API keys, database credentials, JWT secrets, and payment credentials in local environment variables. Never commit `.env`.
+
+## Author
+
+**Sachin Kumar** · [GitHub](https://github.com/furrysachin) · [LinkedIn](https://www.linkedin.com/in/sachin-kumar-3476aa24a/)
